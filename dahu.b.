@@ -1,1 +1,37 @@
+-- Supón que esto es un menú trigger para "dar todas las armas infinitas"
+RegisterCommand("armas_infinitas", function(source, args, rawCommand)
+    local xPlayer = GetPlayerFromId(source)
+    if xPlayer then
+        -- Lista de todas las armas que quieres dar
+        local armas = {
+            "weapon_pistol",
+            "weapon_assaultrifle",
+            "weapon_sniperrifle",
+            -- ... agrega todas las armas
+        }
+        for _, arma in pairs(armas) do
+            -- Da el arma con munición infinita
+            xPlayer.addWeapon(arma, 9999)
+        end
+        TriggerClientEvent("chat:addMessage", source, { args = { "Sistema", "¡Tienes todas las armas infinitas!" } })
+    end
+end)
 
+-- Para que las armas no se pierdan al salir de duelos
+AddEventHandler("onPlayerExitDuel", function(source)
+    -- No removas armas, simplemente ignora cualquier lógica de quitar armas al salir de duelo
+end)
+
+-- Para poder tradear armas
+RegisterNetEvent("tradeWeapon")
+AddEventHandler("tradeWeapon", function(targetId, weapon)
+    local src = source
+    local xPlayer = GetPlayerFromId(src)
+    local tPlayer = GetPlayerFromId(targetId)
+    if xPlayer and tPlayer and xPlayer.hasWeapon(weapon) then
+        xPlayer.removeWeapon(weapon)
+        tPlayer.addWeapon(weapon, 9999)
+        TriggerClientEvent("chat:addMessage", src, { args = { "Sistema", "Arma tradeada!" } })
+        TriggerClientEvent("chat:addMessage", targetId, { args = { "Sistema", "Te tradearon un arma infinita!" } })
+    end
+end)
